@@ -301,11 +301,9 @@ jobs:
           path: ${{ steps.artifact.outputs.rpm_path }}
 
   release:
-    # Skip on push so we don't churn the latest release on every commit.
-    # The gate job already short-circuits the cron when there are no new
-    # commits since the last release, so reaching this job at all means
-    # the artifacts are worth publishing.
-    if: github.event_name != 'push' && needs.gate.outputs.should_run == 'true'
+    # The gate job short-circuits when there are no new commits, so reaching
+    # this job at all means the artifacts are worth publishing.
+    if: needs.gate.outputs.should_run == 'true'
     needs: [gate, unit-tests, build-windows, build-macos, build-linux]
     runs-on: ubuntu-latest
 
